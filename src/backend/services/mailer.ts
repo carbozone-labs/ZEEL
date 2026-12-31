@@ -304,11 +304,14 @@ export async function sendSingleEmail(params: {
   const resendKey = process.env.RESEND_API_KEY?.trim();
 
   let gmailError: string | null = null;
-  if (gmailUser && gmailPass) {
+  if (gmailUser && gmailPass && !resendKey) {
     try {
       const transport = nodemailer.createTransport({
         service: "gmail",
         auth: { user: gmailUser, pass: gmailPass },
+        connectionTimeout: 6000,
+        greetingTimeout: 6000,
+        socketTimeout: 8000,
       });
       const info = await withTransientRetry(() =>
         transport.sendMail({
