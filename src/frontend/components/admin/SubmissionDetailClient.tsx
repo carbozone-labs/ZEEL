@@ -435,29 +435,44 @@ export function SubmissionDetailClient({
     if (!selectedReviewerId || isDuplicateInRound) return;
     setBusy(true);
     setBanner(null);
-    const res = await fetch(`/api/admin/submissions/${submission.id}/assign`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        reviewerId: selectedReviewerId,
-        roundNumber: Number(inviteRound),
-        dueDate: inviteDueDate,
-      }),
-    });
-    const data = await res.json();
-    setBusy(false);
-    if (data.success) {
-      setAssignModalOpen(false);
-      setBanner({
-        type: "success",
-        text: "Reviewer assigned and invitation email dispatched.",
+    try {
+      const res = await fetch(`/api/admin/submissions/${submission.id}/assign`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reviewerId: selectedReviewerId,
+          roundNumber: Number(inviteRound),
+          dueDate: inviteDueDate,
+        }),
       });
-      router.refresh();
-    } else {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success) {
+        setAssignModalOpen(false);
+        setBanner(
+          data.emailSent === false
+            ? {
+                type: "error",
+                text: `Reviewer assigned, but invitation email failed: ${data.emailError || "Check Email Activity logs."}`,
+              }
+            : {
+                type: "success",
+                text: "Reviewer assigned and invitation email dispatched.",
+              }
+        );
+        router.refresh();
+      } else {
+        setBanner({
+          type: "error",
+          text: data.message || "Failed to assign reviewer.",
+        });
+      }
+    } catch {
       setBanner({
         type: "error",
-        text: data.message || "Failed to assign reviewer.",
+        text: "Network error while assigning reviewer. Please refresh and check.",
       });
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -1358,7 +1373,7 @@ export function SubmissionDetailClient({
                       onClick={assignReviewer}
                       className="px-4 py-2 rounded-lg bg-emeraldAction hover:bg-emeraldAction-700 text-white text-xs font-semibold disabled:opacity-50"
                     >
-                      Send Invitation
+                      {busy ? "Sending Invitation..." : "Send Invitation"}
                     </button>
                   </div>
                 </div>
