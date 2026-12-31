@@ -70,25 +70,34 @@ function hardNotFound(): NextResponse {
 async function hasValidBetterAdminSession(request: NextRequest): Promise<boolean> {
   const cookie = request.headers.get("cookie");
   if (!cookie) return false;
-  try {
-    const base = process.env.INTERNAL_APP_URL || request.nextUrl.origin;
-    const res = await fetch(new URL("/api/auth/admin/get-session", base), {
-      headers: { cookie },
-      cache: "no-store",
-    });
-    if (!res.ok) return false;
-    const data = (await res.json().catch(() => null)) as {
-      session?: unknown;
-      user?: { id?: string; role?: string };
-    } | null;
-    if (!data?.session || !data.user?.id) return false;
-    if (data.user.role !== undefined && !ALLOWED_ADMIN_ROLES.has(data.user.role)) {
-      return false; // e.g. an AUTHOR account that signed in via the admin endpoint
+  const localOrigin = `http://127.0.0.1:${process.env.PORT || "3001"}`;
+  const bases = [
+    process.env.INTERNAL_APP_URL,
+    localOrigin,
+    request.nextUrl.origin,
+  ].filter((v): v is string => Boolean(v));
+
+  for (const base of bases) {
+    try {
+      const res = await fetch(new URL("/api/auth/admin/get-session", base), {
+        headers: { cookie },
+        cache: "no-store",
+      });
+      if (!res.ok) continue;
+      const data = (await res.json().catch(() => null)) as {
+        session?: unknown;
+        user?: { id?: string; role?: string };
+      } | null;
+      if (!data?.session || !data.user?.id) return false;
+      if (data.user.role !== undefined && !ALLOWED_ADMIN_ROLES.has(data.user.role)) {
+        return false; // e.g. an AUTHOR account that signed in via the admin endpoint
+      }
+      return true;
+    } catch {
+      // Try next base URL
     }
-    return true;
-  } catch {
-    return false;
   }
+  return false;
 }
 
 /** Forward the request, telling server components which normalised path was asked. */
