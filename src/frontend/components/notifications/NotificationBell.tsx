@@ -111,7 +111,7 @@ export function NotificationBell({
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white border border-slate-200 shadow-2xl z-50 overflow-hidden text-left">
+        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white border border-slate-200 shadow-2xl ring-1 ring-slate-900/10 z-[9999] overflow-hidden text-left">
           <div className="px-4 py-3 bg-navy text-white flex items-center justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-gold">
@@ -143,7 +143,7 @@ export function NotificationBell({
             </div>
           </div>
 
-          <div className="max-h-96 overflow-y-auto divide-y divide-slate-100">
+          <div className="max-h-96 overflow-y-auto divide-y divide-slate-100 bg-white">
             {loading && items.length === 0 ? (
               <p className="p-6 text-xs text-slate-500 text-center">
                 Loading notifications...
@@ -157,7 +157,7 @@ export function NotificationBell({
                 <div
                   key={n.id}
                   className={`p-3.5 space-y-1.5 ${
-                    n.isRead ? "bg-white" : "bg-amber-50/50"
+                    n.isRead ? "bg-white" : "bg-amber-50"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">

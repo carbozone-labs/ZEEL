@@ -1068,20 +1068,101 @@ export async function sendPublicationConfirmationEmail(params: {
   });
 }
 
+export async function sendGalleyProofReadyEmail(params: {
+  to: string;
+  authorName: string;
+  paperId: string;
+  title: string;
+  submissionId: string;
+}): Promise<MailDispatchResult> {
+  const dashboardUrl = `${getNormalizedSiteUrl()}/dashboard/submissions/${encodeURIComponent(params.submissionId)}`;
+  return sendSingleEmail({
+    to: params.to,
+    subject: `[${params.paperId}] Galley Proof Ready for Approval — Zeel Journal`,
+    html: paymentEmailHtml({
+      heading: "Galley Proof Ready for Approval",
+      authorName: params.authorName,
+      intro:
+        "The typeset Galley Proof for your accepted manuscript is now ready for your final review before publication.",
+      rows: [
+        ["Paper ID", params.paperId],
+        ["Manuscript Title", params.title],
+        ["Action Required", "Review & Approve Galley Proof"],
+      ],
+      outro: `Please sign in to your <a href="${escapeHtml(dashboardUrl)}" style="color:#0F2942;font-weight:bold;">Author Dashboard</a> to review, approve, or request corrections to the Galley Proof.`,
+    }),
+    templateKey: "galley_proof_ready",
+    submissionId: params.submissionId,
+    paperId: params.paperId,
+    idempotencyKey: `galley-proof-${params.submissionId}-${Date.now()}`,
+  });
+}
+
+export async function sendReviewerInvitationEmail(params: {
+  to: string;
+  dueDate: string;
+  loginUrl: string;
+  password: string | null;
+  assignmentId: string;
+  submissionId: string;
+}): Promise<MailDispatchResult> {
+  const rows: [string, string][] = [
+    ["Review Due Date", params.dueDate],
+    ["Login Email", params.to],
+    [
+      "Password",
+      params.password
+        ? `${params.password} (replaces any earlier password)`
+        : "Use your existing password",
+    ],
+  ];
+  return sendSingleEmail({
+    to: params.to,
+    subject: "Peer Review Invitation — ZEEL Multidisciplinary Research Journal",
+    html: paymentEmailHtml({
+      heading: "Double-Blind Peer Review Invitation",
+      authorName: "Reviewer",
+      intro:
+        "You have been invited by the Editorial Office to conduct a double-blind peer review for a submitted manuscript.",
+      rows,
+      outro: `<a href="${escapeHtml(params.loginUrl)}" style="display:inline-block;background:#0F2942;color:#fff;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:6px;">Log In to Accept or Decline</a><br/><span style="font-size:12px;color:#64748b;">Portal URL: ${escapeHtml(params.loginUrl)}</span>`,
+    }),
+    templateKey: "reviewer_invitation",
+    submissionId: params.submissionId,
+    idempotencyKey: `review-invite-${params.assignmentId}-${Date.now()}`,
+  });
+}
+
 /** Emails the corresponding author about their paper. A mail failure never breaks the admin action. */
 export async function notifyAuthor(submissionId: string, event: string, message: string) {
   try {
     const sub = await prisma.submission.findUnique({
       where: { id: submissionId },
-      select: { paperId: true, authors: { where: { isCorresponding: true }, take: 1 } },
+      select: {
+        paperId: true,
+        title: true,
+        authors: { where: { isCorresponding: true }, take: 1 },
+      },
     });
-    const to = sub?.authors[0]?.email;
-    if (!sub || !to) return;
+    const corr = sub?.authors[0];
+    if (!sub || !corr?.email) return;
+    const dashboardUrl = `${getNormalizedSiteUrl()}/dashboard/submissions/${encodeURIComponent(submissionId)}`;
     await sendSingleEmail({
-      to,
-      subject: `[${sub.paperId}] ${event} - Zeel Journal`,
-      html: `<p>Dear Author,</p><p>${message}</p><p>Paper ID: <strong>${sub.paperId}</strong></p>`,
+      to: corr.email,
+      subject: `[${sub.paperId}] ${event} — Zeel Journal`,
+      html: paymentEmailHtml({
+        heading: event,
+        authorName: corr.fullName || "Author",
+        intro: message,
+        rows: [
+          ["Paper ID", sub.paperId],
+          ["Manuscript Title", sub.title],
+        ],
+        outro: `View full details in your <a href="${escapeHtml(dashboardUrl)}" style="color:#0F2942;font-weight:bold;">Author Dashboard</a>.`,
+      }),
       templateKey: "author_update",
+      submissionId,
+      paperId: sub.paperId,
       idempotencyKey: `author-${submissionId}-${Date.now()}`,
     });
   } catch (error) {

@@ -65,7 +65,7 @@ export default async function AuthorDashboardPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="liquid-glass rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="liquid-glass relative z-30 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <span className="liquid-pill inline-block px-3 py-0.5 rounded-full bg-navy-50 text-navy text-xs font-semibold border border-navy-100 mb-2">
             Author / Researcher Portal
