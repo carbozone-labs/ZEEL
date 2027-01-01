@@ -82,7 +82,7 @@ export default async function HomePage() {
         />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-6">
+          <div className={issue ? "lg:col-span-7 space-y-6" : "lg:col-span-12 space-y-6 max-w-4xl"}>
             <div className="liquid-pill inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-gold/40 text-gold text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               <span>National Level Open-Access Journal</span>
@@ -122,13 +122,15 @@ export default async function HomePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                href="/current-issue"
-                className="liquid-btn inline-flex items-center gap-2 px-5 py-3 rounded-full bg-gold hover:bg-gold-600 text-white font-semibold text-sm"
-              >
-                <span>Current Issue</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
+              {issue && (
+                <Link
+                  href="/current-issue"
+                  className="liquid-btn inline-flex items-center gap-2 px-5 py-3 rounded-full bg-gold hover:bg-gold-600 text-white font-semibold text-sm"
+                >
+                  <span>Current Issue</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              )}
               <Link
                 href="/submit-paper"
                 className="liquid-btn inline-flex items-center gap-2 px-5 py-3 rounded-full bg-emeraldAction hover:bg-emeraldAction-700 text-white font-semibold text-sm"
@@ -139,6 +141,7 @@ export default async function HomePage() {
             </div>
           </div>
 
+          {issue && (
           <div id="current-issue" className="lg:col-span-5">
             <LiquidReveal delayMs={120}>
               <div className="liquid-glass-card text-slate-800 rounded-2xl overflow-hidden">
@@ -224,6 +227,7 @@ export default async function HomePage() {
               </div>
             </LiquidReveal>
           </div>
+          )}
         </div>
       </section>
 
