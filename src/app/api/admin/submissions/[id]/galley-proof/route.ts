@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@backend/utils/prisma";
 import { requirePermission } from "@backend/auth/rbac";
 import { uploadPrivateBuffer, verifyFileMagicBytes } from "@backend/integrations/storage";
-import { sendSingleEmail } from "@backend/services/mailer";
+import { sendGalleyProofReadyEmail } from "@backend/services/mailer";
 
 export async function POST(
   request: Request,
@@ -83,12 +83,12 @@ export async function POST(
 
   const corr = submission.authors[0];
   if (corr) {
-    await sendSingleEmail({
+    await sendGalleyProofReadyEmail({
       to: corr.email,
-      subject: `[${submission.paperId}] Galley Proof Ready for Approval — Zeel Journal`,
-      html: `<p>Dear <strong>${corr.fullName}</strong>,</p><p>The typeset Galley Proof for your manuscript <em>"${submission.title}"</em> (${submission.paperId}) is now ready in your Author Dashboard. Please review and approve it or request corrections before final publication.</p>`,
-      templateKey: "galley_proof_ready",
-      idempotencyKey: `galley-proof-${submission.id}-${Date.now()}`,
+      authorName: corr.fullName,
+      paperId: submission.paperId,
+      title: submission.title,
+      submissionId: submission.id,
     });
   }
 

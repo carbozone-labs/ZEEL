@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { randomBytes } from "crypto";
 import { prisma } from "@backend/utils/prisma";
 import {
-  sendSingleEmail,
+  sendReviewerInvitationEmail,
   sendUnderReviewEmail,
 } from "@backend/services/mailer";
 import { requirePermission } from "@backend/auth/rbac";
@@ -101,6 +101,8 @@ export async function POST(
       return created;
     });
 
+    let reviewerEmailSent = false;
+    let reviewerEmailError: string | undefined;
     try {
       const reviewer = await prisma.user.findUniqueOrThrow({ where: { id: parsed.data.reviewerId } });
       const site = (process.env.ADMIN_APP_URL || "http://localhost:3001").replace(/\/$/, "");
@@ -110,19 +112,16 @@ export async function POST(
       // Editors and admins keep their own password.
       const password = reviewer.role === "REVIEWER" ? randomBytes(9).toString("base64url") : null;
 
-      const mail = await sendSingleEmail({
+      const mail = await sendReviewerInvitationEmail({
         to: reviewer.email,
-        subject: "Review invitation - Zeel Journal",
-        html: `<p>You have been invited to review a manuscript. Due date: ${dueDate.toISOString().slice(0, 10)}.</p>
-<p><a href="${loginUrl}">Log in to accept or decline</a><br>${loginUrl}</p>
-<p>Login ID: <strong>${reviewer.email}</strong><br>${
-          password
-            ? `Password: <strong>${password}</strong><br>This replaces any earlier password.`
-            : "Use your existing password."
-        }</p>`,
-        templateKey: "reviewer_invitation",
-        idempotencyKey: `review-invite-${assignment.id}-${Date.now()}`,
+        dueDate: dueDate.toISOString().slice(0, 10),
+        loginUrl,
+        password,
+        assignmentId: assignment.id,
+        submissionId: id,
       });
+      reviewerEmailSent = mail.sent;
+      reviewerEmailError = mail.error;
 
       // Change the password only once the mail carrying it has gone out.
       if (password && mail.sent) {
@@ -132,6 +131,7 @@ export async function POST(
         });
       }
     } catch (error) {
+      reviewerEmailError = error instanceof Error ? error.message : "Reviewer email failed";
       console.error("Reviewer email failed:", error);
     }
     const subForAuthor = await prisma.submission.findUnique({
@@ -150,7 +150,15 @@ export async function POST(
       }).catch((err) => console.error("[Assign] Under review email failed:", err));
     }
 
-    return NextResponse.json({ success: true, assignment }, { status: 201 });
+    return NextResponse.json(
+      {
+        success: true,
+        assignment,
+        emailSent: reviewerEmailSent,
+        ...(reviewerEmailError ? { emailError: reviewerEmailError } : {}),
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("POST assign error:", error);
     return NextResponse.json(

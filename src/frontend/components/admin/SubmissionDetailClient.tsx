@@ -26,6 +26,10 @@ import {
 } from "lucide-react";
 import type { UserRole } from "@prisma/client";
 
+const PUBLIC_SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://zeel-journal.info"
+).replace(/\/$/, "");
+
 interface IssueOption {
   id: string;
   label: string;
@@ -1910,7 +1914,7 @@ export function SubmissionDetailClient({
               </div>
               <div className="flex flex-wrap gap-2">
                 <a
-                  href={`/article/${encodeURIComponent(submission.paperId)}`}
+                  href={`${PUBLIC_SITE_URL}/article/${encodeURIComponent(submission.paperId)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-3.5 py-1.5 rounded-lg bg-navy text-white text-xs font-semibold"
