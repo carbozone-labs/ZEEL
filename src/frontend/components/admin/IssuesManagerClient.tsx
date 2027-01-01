@@ -92,31 +92,46 @@ export function IssuesManagerClient({ volumes }: { volumes: VolumeItem[] }) {
             Create New Volume
           </h2>
           <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Volume Number <span className="text-red-600">*</span>
+              </label>
+              <input
+                type="number"
+                required
+                placeholder="e.g., 1"
+                value={volNum}
+                onChange={(e) => setVolNum(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Publication Year <span className="text-red-600">*</span>
+              </label>
+              <input
+                type="number"
+                required
+                placeholder="e.g., 2027"
+                value={pubYear}
+                onChange={(e) => setPubYear(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Volume Title <span className="text-red-600">*</span>
+            </label>
             <input
-              type="number"
+              type="text"
               required
-              placeholder="Volume # (e.g., 3)"
-              value={volNum}
-              onChange={(e) => setVolNum(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-            />
-            <input
-              type="number"
-              required
-              placeholder="Year (e.g., 2027)"
-              value={pubYear}
-              onChange={(e) => setPubYear(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              placeholder="e.g., Volume 1 (2027)"
+              value={volTitle}
+              onChange={(e) => setVolTitle(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
-          <input
-            type="text"
-            required
-            placeholder="Title (e.g., Volume 3 (2027))"
-            value={volTitle}
-            onChange={(e) => setVolTitle(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
           <button
             type="submit"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold"
@@ -133,59 +148,93 @@ export function IssuesManagerClient({ volumes }: { volumes: VolumeItem[] }) {
           <h2 className="text-base font-serif font-bold text-navy">
             Create New Issue
           </h2>
-          <div className="grid grid-cols-2 gap-3">
-            <select
-              value={selectedVolId}
-              onChange={(e) => setSelectedVolId(e.target.value)}
-              required
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
-            >
-              {volumes.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.title}
-                </option>
-              ))}
-            </select>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Select Volume <span className="text-red-600">*</span>
+              </label>
+              <select
+                value={selectedVolId}
+                onChange={(e) => setSelectedVolId(e.target.value)}
+                required
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+              >
+                {volumes.length === 0 ? (
+                  <option value="">Create a Volume first</option>
+                ) : (
+                  volumes.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.title}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Issue Number (1–6) <span className="text-red-600">*</span>
+              </label>
+              <input
+                type="number"
+                required
+                placeholder="e.g., 1"
+                value={issueNum}
+                onChange={(e) => setIssueNum(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Issue Type <span className="text-red-600">*</span>
+              </label>
+              <select
+                value={issueType}
+                onChange={(e) => setIssueType(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+              >
+                <option value="REGULAR">Regular Bi-Monthly Issue</option>
+                <option value="SPECIAL_CONFERENCE">Special / Conference Issue</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Submission Deadline <span className="text-slate-400 font-normal">(Optional)</span>
+              </label>
+              <input
+                type="date"
+                value={deadline}
+                onChange={(e) => setDeadline(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Period Label <span className="text-red-600">*</span>
+            </label>
             <input
-              type="number"
+              type="text"
               required
-              placeholder="Issue # (1–6)"
-              value={issueNum}
-              onChange={(e) => setIssueNum(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              placeholder="e.g., January–February 2027"
+              value={periodLabel}
+              onChange={(e) => setPeriodLabel(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <select
-              value={issueType}
-              onChange={(e) => setIssueType(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
-            >
-              <option value="REGULAR">REGULAR</option>
-              <option value="SPECIAL_CONFERENCE">SPECIAL_CONFERENCE</option>
-            </select>
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              Cover Image URL <span className="text-slate-400 font-normal">(Optional)</span>
+            </label>
             <input
-              type="date"
-              value={deadline}
-              onChange={(e) => setDeadline(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              type="text"
+              placeholder="https://..."
+              value={coverUrl}
+              onChange={(e) => setCoverUrl(e.target.value)}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
           </div>
-          <input
-            type="text"
-            required
-            placeholder="Period Label (e.g., January–February 2027)"
-            value={periodLabel}
-            onChange={(e) => setPeriodLabel(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
-          <input
-            type="text"
-            placeholder="Cover Image URL (Optional)"
-            value={coverUrl}
-            onChange={(e) => setCoverUrl(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
           <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
             <input
               type="checkbox"
